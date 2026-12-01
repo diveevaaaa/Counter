@@ -18,6 +18,12 @@
 		B20000000000000000000009 /* CatalogViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000009 /* CatalogViewController.swift */; };
 		B2000000000000000000000A /* CatalogCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000A /* CatalogCell.swift */; };
 		B2000000000000000000000B /* SectionPlaceholderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000B /* SectionPlaceholderViewController.swift */; };
+		B2000000000000000000000F /* NFT.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000F /* NFT.swift */; };
+		B20000000000000000000010 /* CollectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000010 /* CollectionViewModel.swift */; };
+		B20000000000000000000011 /* CollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000011 /* CollectionViewController.swift */; };
+		B20000000000000000000012 /* NFTCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000012 /* NFTCell.swift */; };
+		B20000000000000000000013 /* CollectionHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000013 /* CollectionHeaderView.swift */; };
+		B20000000000000000000014 /* AuthorWebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000014 /* AuthorWebViewController.swift */; };
 		B2000000000000000000000D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000D /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
@@ -33,6 +39,12 @@
 		F20000000000000000000009 /* CatalogViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogViewController.swift; sourceTree = "<group>"; };
 		F2000000000000000000000A /* CatalogCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogCell.swift; sourceTree = "<group>"; };
 		F2000000000000000000000B /* SectionPlaceholderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionPlaceholderViewController.swift; sourceTree = "<group>"; };
+		F2000000000000000000000F /* NFT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFT.swift; sourceTree = "<group>"; };
+		F20000000000000000000010 /* CollectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViewModel.swift; sourceTree = "<group>"; };
+		F20000000000000000000011 /* CollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViewController.swift; sourceTree = "<group>"; };
+		F20000000000000000000012 /* NFTCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFTCell.swift; sourceTree = "<group>"; };
+		F20000000000000000000013 /* CollectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionHeaderView.swift; sourceTree = "<group>"; };
+		F20000000000000000000014 /* AuthorWebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorWebViewController.swift; sourceTree = "<group>"; };
 		F2000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F2000000000000000000000D /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		F2000000000000000000000E /* FakeNFT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FakeNFT.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -84,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				F20000000000000000000006 /* NFTCollection.swift */,
+				F2000000000000000000000F /* NFT.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -92,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				G20000000000000000000006 /* Catalog */,
+				G2000000000000000000000B /* Collection */,
 				G20000000000000000000007 /* Common */,
 				G20000000000000000000008 /* TabBar */,
 			);
@@ -106,6 +120,18 @@
 				F2000000000000000000000A /* CatalogCell.swift */,
 			);
 			path = Catalog;
+			sourceTree = "<group>";
+		};
+		G2000000000000000000000B /* Collection */ = {
+			isa = PBXGroup;
+			children = (
+				F20000000000000000000010 /* CollectionViewModel.swift */,
+				F20000000000000000000011 /* CollectionViewController.swift */,
+				F20000000000000000000012 /* NFTCell.swift */,
+				F20000000000000000000013 /* CollectionHeaderView.swift */,
+				F20000000000000000000014 /* AuthorWebViewController.swift */,
+			);
+			path = Collection;
 			sourceTree = "<group>";
 		};
 		G20000000000000000000007 /* Common */ = {
@@ -222,6 +248,12 @@
 				B20000000000000000000009 /* CatalogViewController.swift in Sources */,
 				B2000000000000000000000A /* CatalogCell.swift in Sources */,
 				B2000000000000000000000B /* SectionPlaceholderViewController.swift in Sources */,
+				B2000000000000000000000F /* NFT.swift in Sources */,
+				B20000000000000000000010 /* CollectionViewModel.swift in Sources */,
+				B20000000000000000000011 /* CollectionViewController.swift in Sources */,
+				B20000000000000000000012 /* NFTCell.swift in Sources */,
+				B20000000000000000000013 /* CollectionHeaderView.swift in Sources */,
+				B20000000000000000000014 /* AuthorWebViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

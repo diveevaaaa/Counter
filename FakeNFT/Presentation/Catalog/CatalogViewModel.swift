@@ -20,6 +20,7 @@ final class CatalogViewModel {
 
     private let client: NetworkClient
     private var collections: [NFTCollection] = []
+    private var visibleCollections: [NFTCollection] = []
     private var sort: CatalogSort = .name
     private var loadGeneration = 0
 
@@ -47,6 +48,11 @@ final class CatalogViewModel {
         }
     }
 
+    func collection(at index: Int) -> NFTCollection? {
+        guard visibleCollections.indices.contains(index) else { return nil }
+        return visibleCollections[index]
+    }
+
     func sort(by sort: CatalogSort) {
         self.sort = sort
         applySort()
@@ -62,6 +68,7 @@ final class CatalogViewModel {
         case .nftCount:
             sorted = collections.sorted { $0.nfts.count > $1.nfts.count }
         }
+        visibleCollections = sorted
         cells = sorted.map { collection in
             CatalogCellModel(
                 title: collection.name,

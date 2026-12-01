@@ -4,6 +4,7 @@ final class CatalogViewController: UIViewController {
     private let viewModel: CatalogViewModel
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let loader = UIActivityIndicatorView(style: .large)
+    private let refreshControl = UIRefreshControl()
 
     init(viewModel: CatalogViewModel) {
         self.viewModel = viewModel
@@ -31,10 +32,13 @@ final class CatalogViewController: UIViewController {
         tableView.backgroundColor = .white
         tableView.separatorStyle = .none
         tableView.dataSource = self
+        tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 190
         tableView.contentInset.top = 8
         tableView.register(CatalogCell.self, forCellReuseIdentifier: CatalogCell.reuseIdentifier)
+        refreshControl.addTarget(self, action: #selector(refresh), for: .valueChanged)
+        tableView.refreshControl = refreshControl
         view.addSubview(tableView)
 
         loader.translatesAutoresizingMaskIntoConstraints = false
@@ -62,10 +66,13 @@ final class CatalogViewController: UIViewController {
     private func render() {
         tableView.reloadData()
         tableView.isUserInteractionEnabled = !viewModel.isLoading
-        if viewModel.isLoading {
+        if viewModel.isLoading && !refreshControl.isRefreshing {
             loader.startAnimating()
         } else {
             loader.stopAnimating()
+        }
+        if !viewModel.isLoading {
+            refreshControl.endRefreshing()
         }
     }
 
@@ -89,9 +96,13 @@ final class CatalogViewController: UIViewController {
         sheet.addAction(UIAlertAction(title: "Закрыть", style: .cancel))
         present(sheet, animated: true)
     }
+
+    @objc private func refresh() {
+        viewModel.load()
+    }
 }
 
-extension CatalogViewController: UITableViewDataSource {
+extension CatalogViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         viewModel.cells.count
     }
@@ -105,5 +116,12 @@ extension CatalogViewController: UITableViewDataSource {
         }
         cell.configure(viewModel.cells[indexPath.row])
         return cell
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard let collection = viewModel.collection(at: indexPath.row) else { return }
+        let controller = CollectionViewController(viewModel: CollectionViewModel(collection: collection))
+        navigationController?.pushViewController(controller, animated: true)
     }
 }
