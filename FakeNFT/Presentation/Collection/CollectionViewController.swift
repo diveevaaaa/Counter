@@ -5,6 +5,7 @@ final class CollectionViewController: UIViewController {
     private let collectionView: UICollectionView
     private let layout = UICollectionViewFlowLayout()
     private let loader = UIActivityIndicatorView(style: .large)
+    private let sizingHeader = CollectionHeaderView(frame: .zero)
 
     init(viewModel: CollectionViewModel) {
         self.viewModel = viewModel
@@ -61,7 +62,12 @@ final class CollectionViewController: UIViewController {
         super.viewDidLayoutSubviews()
         let width = collectionView.bounds.width
         guard width > 0 else { return }
-        let headerHeight = Self.headerHeight(width: width, viewModel: viewModel)
+        let headerHeight = sizingHeader.fittingHeight(
+            for: width,
+            title: viewModel.title,
+            author: viewModel.authorTitle,
+            description: viewModel.descriptionText
+        )
         if layout.headerReferenceSize.height != headerHeight || layout.headerReferenceSize.width != width {
             layout.headerReferenceSize = CGSize(width: width, height: headerHeight)
         }
@@ -86,23 +92,6 @@ final class CollectionViewController: UIViewController {
     private func openAuthor() {
         guard let url = viewModel.authorURL else { return }
         navigationController?.pushViewController(AuthorWebViewController(url: url), animated: true)
-    }
-
-    private static func headerHeight(width: CGFloat, viewModel: CollectionViewModel) -> CGFloat {
-        let textWidth = width - 32
-        let nameHeight = (viewModel.title as NSString).boundingRect(
-            with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin],
-            attributes: [.font: UIFont.systemFont(ofSize: 22, weight: .bold)],
-            context: nil
-        ).height
-        let descriptionHeight = (viewModel.descriptionText as NSString).boundingRect(
-            with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin],
-            attributes: [.font: UIFont.systemFont(ofSize: 13)],
-            context: nil
-        ).height
-        return 250 + 16 + ceil(nameHeight) + 8 + 22 + 8 + ceil(descriptionHeight) + 16
     }
 }
 

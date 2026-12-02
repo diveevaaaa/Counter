@@ -59,12 +59,39 @@ final class CollectionHeaderView: UICollectionReusableView {
 
             descriptionLabel.topAnchor.constraint(equalTo: authorButton.bottomAnchor, constant: 8),
             descriptionLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
-            descriptionLabel.trailingAnchor.constraint(equalTo: nameLabel.trailingAnchor)
+            descriptionLabel.trailingAnchor.constraint(equalTo: nameLabel.trailingAnchor),
+            descriptionLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -16)
         ])
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    func fittingHeight(for width: CGFloat, title: String, author: String, description: String) -> CGFloat {
+        nameLabel.text = title
+        authorButton.setTitle(author, for: .normal)
+        descriptionLabel.text = description
+        let textWidth = max(width - 32, 0)
+        nameLabel.preferredMaxLayoutWidth = textWidth
+        descriptionLabel.preferredMaxLayoutWidth = textWidth
+        let size = systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        return ceil(size.height)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let textWidth = max(bounds.width - 32, 0)
+        if nameLabel.preferredMaxLayoutWidth != textWidth {
+            nameLabel.preferredMaxLayoutWidth = textWidth
+        }
+        if descriptionLabel.preferredMaxLayoutWidth != textWidth {
+            descriptionLabel.preferredMaxLayoutWidth = textWidth
+        }
     }
 
     func configure(title: String, author: String, description: String, coverURL: URL?) {
