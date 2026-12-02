@@ -7,6 +7,7 @@ struct NFTCollection: Decodable {
     let nfts: [String]
     let description: String
     let author: String
+    let website: String
 
     private enum CodingKeys: String, CodingKey {
         case id
@@ -15,6 +16,7 @@ struct NFTCollection: Decodable {
         case nfts
         case description
         case author
+        case website
     }
 
     init(from decoder: Decoder) throws {
@@ -23,7 +25,8 @@ struct NFTCollection: Decodable {
         name = try container.decode(String.self, forKey: .name)
         cover = try container.decode(String.self, forKey: .cover)
         description = try container.decode(String.self, forKey: .description)
-        author = try container.decode(String.self, forKey: .author)
+        author = try Self.decodeIdentifier(container, key: .author)
+        website = try container.decodeIfPresent(String.self, forKey: .website) ?? ""
         nfts = try Self.decodeIdentifiers(container, key: .nfts)
     }
 

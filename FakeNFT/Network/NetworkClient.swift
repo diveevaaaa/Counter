@@ -87,6 +87,29 @@ final class NetworkClient {
         }
     }
 
+    func fetchUser(id: String, completion: @escaping (Result<NFTUser, Error>) -> Void) {
+        let url = APIConfig.baseURL
+            .appendingPathComponent("users")
+            .appendingPathComponent(id)
+        request(url) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .failure(let error):
+                self.finish(.failure(error), completion)
+            case .success(let data):
+                self.decoderQueue.async { [weak self] in
+                    guard let self else { return }
+                    do {
+                        let user = try JSONDecoder().decode(NFTUser.self, from: data)
+                        self.finish(.success(user), completion)
+                    } catch {
+                        self.finish(.failure(error), completion)
+                    }
+                }
+            }
+        }
+    }
+
     private func fetchNFT(id: String, completion: @escaping (Result<NFT, Error>) -> Void) {
         let url = APIConfig.baseURL
             .appendingPathComponent("nft")
@@ -124,6 +147,34 @@ final class NetworkClient {
                     self.finish(.failure(error), completion)
                 }
             }
+        }.resume()
+    }
+
+    private func request(_ url: URL, completion: @escaping (Result<Data, Error>) -> Void) {
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if !APIConfig.token.isEmpty {
+            request.setValue(APIConfig.token, forHTTPHeaderField: "X-Practicum-Mobile-Token")
+        }
+        session.dataTask(with: request) { data, response, error in
+            if let error {
+                completion(.failure(error))
+                return
+            }
+            guard let http = response as? HTTPURLResponse else {
+                completion(.failure(NetworkError.invalidResponse))
+                return
+            }
+            guard (200...299).contains(http.statusCode) else {
+                completion(.failure(NetworkError.httpStatus(http.statusCode)))
+                return
+            }
+            guard let data, !data.isEmpty else {
+                completion(.failure(NetworkError.emptyData))
+                return
+            }
+            completion(.success(data))
         }.resume()
     }
 
