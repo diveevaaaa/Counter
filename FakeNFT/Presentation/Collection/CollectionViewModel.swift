@@ -42,8 +42,10 @@ final class CollectionViewModel {
     private var cartNFTs: [String] = []
     private var didLoadOrder = false
     private var loadGeneration = 0
+    private var publishGeneration = 0
     private var savingLikeID: String?
     private var savingCartID: String?
+    private let modelQueue = DispatchQueue(label: "ru.practicum.FakeNFT.collection-models", qos: .userInitiated)
 
     init(collection: NFTCollection, client: NetworkClient = NetworkClient()) {
         self.client = client
@@ -120,6 +122,7 @@ final class CollectionViewModel {
         }
         let update = ProfileUpdate(
             name: profile.name,
+            avatar: profile.avatar,
             description: profile.description,
             website: profile.website,
             likes: likes
@@ -170,22 +173,35 @@ final class CollectionViewModel {
     }
 
     private func publish() {
-        items = nfts.map { nft in
-            NFTCellModel(
-                id: nft.id,
-                name: nft.name,
-                priceText: Self.priceText(nft.price),
-                rating: min(max(nft.rating, 0), 5),
-                imageURL: nft.images.first.flatMap(URL.init(string:)),
-                isLiked: likedIDs.contains(nft.id),
-                isInCart: cartNFTs.contains(nft.id),
-                isSavingLike: savingLikeID == nft.id,
-                isSavingCart: savingCartID == nft.id,
-                isLikeLocked: savingLikeID != nil,
-                isCartLocked: savingCartID != nil
-            )
+        publishGeneration += 1
+        let generation = publishGeneration
+        let source = nfts
+        let likes = likedIDs
+        let cart = cartNFTs
+        let savingLike = savingLikeID
+        let savingCart = savingCartID
+        modelQueue.async { [weak self] in
+            let items = source.map { nft in
+                NFTCellModel(
+                    id: nft.id,
+                    name: nft.name,
+                    priceText: Self.priceText(nft.price),
+                    rating: min(max(nft.rating, 0), 5),
+                    imageURL: nft.images.first.flatMap(URL.init(string:)),
+                    isLiked: likes.contains(nft.id),
+                    isInCart: cart.contains(nft.id),
+                    isSavingLike: savingLike == nft.id,
+                    isSavingCart: savingCart == nft.id,
+                    isLikeLocked: savingLike != nil,
+                    isCartLocked: savingCart != nil
+                )
+            }
+            DispatchQueue.main.async {
+                guard let self, generation == self.publishGeneration else { return }
+                self.items = items
+                self.onChange?()
+            }
         }
-        onChange?()
     }
 
     private static func absoluteWebURL(_ string: String) -> URL? {

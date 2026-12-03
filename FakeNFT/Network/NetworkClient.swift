@@ -15,7 +15,10 @@ final class NetworkClient {
     }
 
     func fetchCollections(completion: @escaping (Result<[NFTCollection], Error>) -> Void) {
-        let url = APIConfig.baseURL.appendingPathComponent("collections")
+        guard let url = collectionsURL else {
+            finish(.failure(NetworkError.invalidResponse), completion)
+            return
+        }
         request(url) { [weak self] result in
             self?.decode(result, as: [NFTCollection].self, completion)
         }
@@ -90,16 +93,19 @@ final class NetworkClient {
     func updateProfile(_ update: ProfileUpdate, completion: @escaping (Result<UserProfile, Error>) -> Void) {
         let fallback = UserProfile(
             name: update.name,
+            avatar: update.avatar,
             description: update.description,
             website: update.website,
             likes: update.likes
         )
-        let body = FormBody.data([
-            FormBody.field("name", update.name),
-            FormBody.field("description", update.description),
-            FormBody.field("website", update.website),
-            FormBody.list("likes", update.likes)
-        ])
+        let body = FormBody.data(
+            [
+                FormBody.field("name", update.name),
+                FormBody.field("description", update.description),
+                FormBody.field("avatar", update.avatar),
+                FormBody.field("website", update.website)
+            ] + FormBody.list("likes", update.likes)
+        )
         sendForm(body, url: profileURL, fallback: fallback, completion: completion)
     }
 
@@ -110,8 +116,19 @@ final class NetworkClient {
     }
 
     func updateOrder(_ update: OrderUpdate, completion: @escaping (Result<NFTOrder, Error>) -> Void) {
-        let body = FormBody.data([FormBody.list("nfts", update.nfts)])
+        let body = FormBody.data(FormBody.list("nfts", update.nfts))
         sendForm(body, url: orderURL, fallback: NFTOrder(nfts: update.nfts), completion: completion)
+    }
+
+    private var collectionsURL: URL? {
+        guard var components = URLComponents(
+            url: APIConfig.baseURL.appendingPathComponent("collections"),
+            resolvingAgainstBaseURL: false
+        ) else {
+            return nil
+        }
+        components.queryItems = [URLQueryItem(name: "size", value: "100")]
+        return components.url
     }
 
     private var profileURL: URL {
@@ -239,13 +256,15 @@ private enum FormBody {
         (escape(name), escape(value))
     }
 
-    static func list(_ name: String, _ values: [String]) -> (String, String) {
-        let joined = values
+    static func list(_ name: String, _ values: [String]) -> [(String, String)] {
+        let key = escape(name)
+        let cleaned = values
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .map(escape)
-            .joined(separator: ",")
-        return (escape(name), joined)
+        if cleaned.isEmpty {
+            return [(key, "")]
+        }
+        return cleaned.map { (key, escape($0)) }
     }
 
     static func data(_ fields: [(String, String)]) -> Data {

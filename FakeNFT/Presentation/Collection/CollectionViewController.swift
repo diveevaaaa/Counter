@@ -6,6 +6,7 @@ final class CollectionViewController: UIViewController {
     private let layout = UICollectionViewFlowLayout()
     private let loader = UIActivityIndicatorView(style: .large)
     private let sizingHeader = CollectionHeaderView(frame: .zero)
+    private var isOpeningAuthor = false
 
     init(viewModel: CollectionViewModel) {
         self.viewModel = viewModel
@@ -61,6 +62,11 @@ final class CollectionViewController: UIViewController {
         viewModel.load()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        isOpeningAuthor = false
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let width = collectionView.bounds.width
@@ -114,7 +120,9 @@ final class CollectionViewController: UIViewController {
     }
 
     private func openAuthor() {
-        guard let url = viewModel.authorURL else { return }
+        guard !isOpeningAuthor, let url = viewModel.authorURL else { return }
+        guard navigationController?.topViewController === self else { return }
+        isOpeningAuthor = true
         navigationController?.pushViewController(AuthorWebViewController(url: url), animated: true)
     }
 }

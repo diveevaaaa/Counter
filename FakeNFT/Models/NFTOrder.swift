@@ -13,6 +13,11 @@ struct NFTOrder: Decodable {
             nfts = values.filter { !$0.isEmpty }
         } else if let values = try? container.decode([Int].self, forKey: .nfts) {
             nfts = values.map(String.init)
+        } else if let value = try? container.decode(String.self, forKey: .nfts) {
+            nfts = value
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
         } else {
             nfts = []
         }
