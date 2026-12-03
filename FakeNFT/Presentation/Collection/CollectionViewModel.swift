@@ -8,6 +8,10 @@ struct NFTCellModel {
     let imageURL: URL?
     let isLiked: Bool
     let isInCart: Bool
+    let isSavingLike: Bool
+    let isSavingCart: Bool
+    let isLikeLocked: Bool
+    let isCartLocked: Bool
 }
 
 final class CollectionViewModel {
@@ -32,7 +36,8 @@ final class CollectionViewModel {
     private var cartNFTs: [String] = []
     private var didLoadOrder = false
     private var loadGeneration = 0
-    private var isSaving = false
+    private var savingLikeID: String?
+    private var savingCartID: String?
 
     init(collection: NFTCollection, client: NetworkClient = NetworkClient()) {
         self.client = client
@@ -47,6 +52,8 @@ final class CollectionViewModel {
     func load() {
         loadGeneration += 1
         let generation = loadGeneration
+        savingLikeID = nil
+        savingCartID = nil
         isLoading = true
         onChange?()
 
@@ -94,7 +101,7 @@ final class CollectionViewModel {
     }
 
     func toggleLike(id: String) {
-        guard !isSaving else { return }
+        guard savingLikeID == nil else { return }
         guard let profile else {
             onError?("Не удалось изменить избранное")
             return
@@ -111,23 +118,25 @@ final class CollectionViewModel {
             website: profile.website,
             likes: likes
         )
-        isSaving = true
+        savingLikeID = id
+        publish()
+        let generation = loadGeneration
         client.updateProfile(update) { [weak self] result in
-            guard let self else { return }
-            self.isSaving = false
+            guard let self, generation == self.loadGeneration else { return }
+            self.savingLikeID = nil
             switch result {
             case .success(let profile):
                 self.profile = profile
                 self.likedIDs = Set(profile.likes)
-                self.publish()
             case .failure:
                 self.onError?("Не удалось изменить избранное")
             }
+            self.publish()
         }
     }
 
     func toggleCart(id: String) {
-        guard !isSaving else { return }
+        guard savingCartID == nil else { return }
         guard didLoadOrder else {
             onError?("Не удалось изменить корзину")
             return
@@ -138,17 +147,19 @@ final class CollectionViewModel {
         } else {
             nfts.append(id)
         }
-        isSaving = true
+        savingCartID = id
+        publish()
+        let generation = loadGeneration
         client.updateOrder(OrderUpdate(nfts: nfts)) { [weak self] result in
-            guard let self else { return }
-            self.isSaving = false
+            guard let self, generation == self.loadGeneration else { return }
+            self.savingCartID = nil
             switch result {
             case .success(let order):
                 self.cartNFTs = order.nfts
-                self.publish()
             case .failure:
                 self.onError?("Не удалось изменить корзину")
             }
+            self.publish()
         }
     }
 
@@ -161,7 +172,11 @@ final class CollectionViewModel {
                 rating: min(max(nft.rating, 0), 5),
                 imageURL: nft.images.first.flatMap(URL.init(string:)),
                 isLiked: likedIDs.contains(nft.id),
-                isInCart: cartNFTs.contains(nft.id)
+                isInCart: cartNFTs.contains(nft.id),
+                isSavingLike: savingLikeID == nft.id,
+                isSavingCart: savingCartID == nft.id,
+                isLikeLocked: savingLikeID != nil,
+                isCartLocked: savingCartID != nil
             )
         }
         onChange?()

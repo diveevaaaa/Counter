@@ -8,10 +8,12 @@ final class NFTCell: UICollectionViewCell {
 
     private let coverView = UIImageView()
     private let likeButton = UIButton(type: .system)
+    private let likeIndicator = UIActivityIndicatorView(style: .medium)
     private let starsStack = UIStackView()
     private let nameLabel = UILabel()
     private let priceLabel = UILabel()
     private let cartButton = UIButton(type: .system)
+    private let cartIndicator = UIActivityIndicatorView(style: .medium)
     private var imageURL: URL?
     private var starViews: [UIImageView] = []
 
@@ -51,18 +53,30 @@ final class NFTCell: UICollectionViewCell {
             self?.onLike?()
         }, for: .touchUpInside)
 
+        likeIndicator.translatesAutoresizingMaskIntoConstraints = false
+        likeIndicator.hidesWhenStopped = true
+        likeIndicator.color = .white
+        likeIndicator.isUserInteractionEnabled = false
+
         cartButton.translatesAutoresizingMaskIntoConstraints = false
         cartButton.tintColor = AppColor.textPrimary
         cartButton.addAction(UIAction { [weak self] _ in
             self?.onCart?()
         }, for: .touchUpInside)
 
+        cartIndicator.translatesAutoresizingMaskIntoConstraints = false
+        cartIndicator.hidesWhenStopped = true
+        cartIndicator.color = AppColor.textPrimary
+        cartIndicator.isUserInteractionEnabled = false
+
         contentView.addSubview(coverView)
         contentView.addSubview(likeButton)
+        contentView.addSubview(likeIndicator)
         contentView.addSubview(starsStack)
         contentView.addSubview(nameLabel)
         contentView.addSubview(priceLabel)
         contentView.addSubview(cartButton)
+        contentView.addSubview(cartIndicator)
 
         NSLayoutConstraint.activate([
             coverView.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -74,6 +88,8 @@ final class NFTCell: UICollectionViewCell {
             likeButton.trailingAnchor.constraint(equalTo: coverView.trailingAnchor, constant: -6),
             likeButton.widthAnchor.constraint(equalToConstant: 28),
             likeButton.heightAnchor.constraint(equalToConstant: 28),
+            likeIndicator.centerXAnchor.constraint(equalTo: likeButton.centerXAnchor),
+            likeIndicator.centerYAnchor.constraint(equalTo: likeButton.centerYAnchor),
 
             starsStack.topAnchor.constraint(equalTo: coverView.bottomAnchor, constant: 8),
             starsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
@@ -84,6 +100,8 @@ final class NFTCell: UICollectionViewCell {
             cartButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             cartButton.widthAnchor.constraint(equalToConstant: 40),
             cartButton.heightAnchor.constraint(equalToConstant: 40),
+            cartIndicator.centerXAnchor.constraint(equalTo: cartButton.centerXAnchor),
+            cartIndicator.centerYAnchor.constraint(equalTo: cartButton.centerYAnchor),
 
             nameLabel.topAnchor.constraint(equalTo: cartButton.topAnchor),
             nameLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
@@ -102,10 +120,27 @@ final class NFTCell: UICollectionViewCell {
     func configure(_ model: NFTCellModel) {
         nameLabel.text = model.name
         priceLabel.text = model.priceText
-        let likeImage = model.isLiked ? "heart.fill" : "heart"
-        likeButton.setImage(UIImage(systemName: likeImage), for: .normal)
-        let cartImage = model.isInCart ? "xmark" : "cart"
-        cartButton.setImage(UIImage(systemName: cartImage), for: .normal)
+        likeButton.accessibilityLabel = model.isLiked ? "Удалить из избранного" : "Добавить в избранное"
+        likeButton.isEnabled = !model.isLikeLocked
+        if model.isSavingLike {
+            likeButton.setImage(nil, for: .normal)
+            likeIndicator.startAnimating()
+        } else {
+            likeIndicator.stopAnimating()
+            let likeImage = model.isLiked ? "heart.fill" : "heart"
+            likeButton.setImage(UIImage(systemName: likeImage), for: .normal)
+        }
+
+        cartButton.accessibilityLabel = model.isInCart ? "Удалить из корзины" : "Добавить в корзину"
+        cartButton.isEnabled = !model.isCartLocked
+        if model.isSavingCart {
+            cartButton.setImage(nil, for: .normal)
+            cartIndicator.startAnimating()
+        } else {
+            cartIndicator.stopAnimating()
+            let cartImage = model.isInCart ? "xmark" : "cart"
+            cartButton.setImage(UIImage(systemName: cartImage), for: .normal)
+        }
         let active = AppColor.starActive
         let inactive = AppColor.textSecondary
         for (index, star) in starViews.enumerated() {
@@ -124,5 +159,7 @@ final class NFTCell: UICollectionViewCell {
         super.prepareForReuse()
         imageURL = nil
         coverView.image = nil
+        likeIndicator.stopAnimating()
+        cartIndicator.stopAnimating()
     }
 }
