@@ -14,9 +14,15 @@ struct NFTCellModel {
     let isCartLocked: Bool
 }
 
+enum CollectionRetry {
+    case loadCollection
+    case saveLike(String)
+    case saveCart(String)
+}
+
 final class CollectionViewModel {
     var onChange: (() -> Void)?
-    var onError: ((String) -> Void)?
+    var onError: ((String, CollectionRetry) -> Void)?
 
     let title: String
     let descriptionText: String
@@ -67,7 +73,7 @@ final class CollectionViewModel {
             case .failure:
                 self.nfts = []
                 self.publish()
-                self.onError?("Не удалось загрузить данные")
+                self.onError?("Не удалось загрузить данные", .loadCollection)
             }
         }
 
@@ -103,7 +109,7 @@ final class CollectionViewModel {
     func toggleLike(id: String) {
         guard savingLikeID == nil else { return }
         guard let profile else {
-            onError?("Не удалось изменить избранное")
+            onError?("Не удалось изменить избранное", .saveLike(id))
             return
         }
         var likes = profile.likes
@@ -129,7 +135,7 @@ final class CollectionViewModel {
                 self.profile = profile
                 self.likedIDs = Set(profile.likes)
             case .failure:
-                self.onError?("Не удалось изменить избранное")
+                self.onError?("Не удалось изменить избранное", .saveLike(id))
             }
             self.publish()
         }
@@ -138,7 +144,7 @@ final class CollectionViewModel {
     func toggleCart(id: String) {
         guard savingCartID == nil else { return }
         guard didLoadOrder else {
-            onError?("Не удалось изменить корзину")
+            onError?("Не удалось изменить корзину", .saveCart(id))
             return
         }
         var nfts = cartNFTs
@@ -157,7 +163,7 @@ final class CollectionViewModel {
             case .success(let order):
                 self.cartNFTs = order.nfts
             case .failure:
-                self.onError?("Не удалось изменить корзину")
+                self.onError?("Не удалось изменить корзину", .saveCart(id))
             }
             self.publish()
         }

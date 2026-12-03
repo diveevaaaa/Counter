@@ -94,7 +94,13 @@ final class NetworkClient {
             website: update.website,
             likes: update.likes
         )
-        send(update, url: profileURL, fallback: fallback, completion: completion)
+        let body = FormBody.data([
+            FormBody.field("name", update.name),
+            FormBody.field("description", update.description),
+            FormBody.field("website", update.website),
+            FormBody.list("likes", update.likes)
+        ])
+        sendForm(body, url: profileURL, fallback: fallback, completion: completion)
     }
 
     func fetchOrder(completion: @escaping (Result<NFTOrder, Error>) -> Void) {
@@ -104,7 +110,8 @@ final class NetworkClient {
     }
 
     func updateOrder(_ update: OrderUpdate, completion: @escaping (Result<NFTOrder, Error>) -> Void) {
-        send(update, url: orderURL, fallback: NFTOrder(nfts: update.nfts), completion: completion)
+        let body = FormBody.data([FormBody.list("nfts", update.nfts)])
+        sendForm(body, url: orderURL, fallback: NFTOrder(nfts: update.nfts), completion: completion)
     }
 
     private var profileURL: URL {
@@ -124,20 +131,19 @@ final class NetworkClient {
         }
     }
 
-    private func send<Body: Encodable, Response: Decodable>(
-        _ body: Body,
+    private func sendForm<Response: Decodable>(
+        _ body: Data,
         url: URL,
         fallback: Response,
         completion: @escaping (Result<Response, Error>) -> Void
     ) {
-        let data: Data
-        do {
-            data = try JSONEncoder().encode(body)
-        } catch {
-            finish(.failure(error), completion)
-            return
-        }
-        request(url, method: "PUT", body: data, allowsEmpty: true) { [weak self] result in
+        request(
+            url,
+            method: "PUT",
+            body: body,
+            contentType: "application/x-www-form-urlencoded",
+            allowsEmpty: true
+        ) { [weak self] result in
             guard let self else { return }
             switch result {
             case .failure(let error):
@@ -182,6 +188,7 @@ final class NetworkClient {
         _ url: URL,
         method: String = "GET",
         body: Data? = nil,
+        contentType: String? = nil,
         allowsEmpty: Bool = false,
         completion: @escaping (Result<Data, Error>) -> Void
     ) {
@@ -189,7 +196,7 @@ final class NetworkClient {
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(contentType ?? "application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = body
         }
         if !APIConfig.token.isEmpty {
@@ -224,5 +231,34 @@ final class NetworkClient {
         DispatchQueue.main.async {
             completion(result)
         }
+    }
+}
+
+private enum FormBody {
+    static func field(_ name: String, _ value: String) -> (String, String) {
+        (escape(name), escape(value))
+    }
+
+    static func list(_ name: String, _ values: [String]) -> (String, String) {
+        let joined = values
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .map(escape)
+            .joined(separator: ",")
+        return (escape(name), joined)
+    }
+
+    static func data(_ fields: [(String, String)]) -> Data {
+        let body = fields.map { name, value in
+            "\(name)=\(value)"
+        }.joined(separator: "&")
+        return Data(body.utf8)
+    }
+
+    private static func escape(_ string: String) -> String {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._*")
+        let encoded = string.addingPercentEncoding(withAllowedCharacters: allowed) ?? string
+        return encoded.replacingOccurrences(of: "%20", with: "+")
     }
 }

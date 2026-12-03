@@ -55,8 +55,8 @@ final class CollectionViewController: UIViewController {
         viewModel.onChange = { [weak self] in
             self?.render()
         }
-        viewModel.onError = { [weak self] message in
-            self?.showError(message)
+        viewModel.onError = { [weak self] message, retry in
+            self?.showError(message, retry: retry)
         }
         viewModel.load()
     }
@@ -92,14 +92,25 @@ final class CollectionViewController: UIViewController {
         }
     }
 
-    private func showError(_ message: String) {
+    private func showError(_ message: String, retry: CollectionRetry) {
         guard presentedViewController == nil else { return }
         let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Повторить", style: .default) { [weak self] _ in
-            self?.viewModel.load()
+            self?.perform(retry)
         })
         alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
         present(alert, animated: true)
+    }
+
+    private func perform(_ retry: CollectionRetry) {
+        switch retry {
+        case .loadCollection:
+            viewModel.load()
+        case .saveLike(let id):
+            viewModel.toggleLike(id: id)
+        case .saveCart(let id):
+            viewModel.toggleCart(id: id)
+        }
     }
 
     private func openAuthor() {

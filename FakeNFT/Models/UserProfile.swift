@@ -33,7 +33,7 @@ struct UserProfile: Decodable {
         key: CodingKeys
     ) -> [String] {
         if let values = try? container.decode([String].self, forKey: key) {
-            return values
+            return values.filter { !$0.isEmpty }
         }
         if let values = try? container.decode([Int].self, forKey: key) {
             return values.map(String.init)

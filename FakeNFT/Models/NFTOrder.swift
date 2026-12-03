@@ -10,7 +10,7 @@ struct NFTOrder: Decodable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         if let values = try? container.decode([String].self, forKey: .nfts) {
-            nfts = values
+            nfts = values.filter { !$0.isEmpty }
         } else if let values = try? container.decode([Int].self, forKey: .nfts) {
             nfts = values.map(String.init)
         } else {
