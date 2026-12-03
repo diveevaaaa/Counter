@@ -1,10 +1,13 @@
 import Foundation
 
 struct NFTCellModel {
+    let id: String
     let name: String
     let priceText: String
     let rating: Int
     let imageURL: URL?
+    let isLiked: Bool
+    let isInCart: Bool
 }
 
 final class CollectionViewModel {
@@ -23,7 +26,13 @@ final class CollectionViewModel {
     private let client: NetworkClient
     private let nftIDs: [String]
     private let authorID: String
+    private var nfts: [NFT] = []
+    private var profile: UserProfile?
+    private var likedIDs: Set<String> = []
+    private var cartNFTs: [String] = []
+    private var didLoadOrder = false
     private var loadGeneration = 0
+    private var isSaving = false
 
     init(collection: NFTCollection, client: NetworkClient = NetworkClient()) {
         self.client = client
@@ -41,57 +50,121 @@ final class CollectionViewModel {
         isLoading = true
         onChange?()
 
-        let group = DispatchGroup()
-        var loadedNFTs: [NFT] = []
-        var nftError: Error?
-        var loadedName: String?
-        var loadedUserWebsite: String?
-
-        group.enter()
-        client.fetchNFTs(ids: nftIDs) { result in
-            switch result {
-            case .success(let nfts):
-                loadedNFTs = nfts
-            case .failure(let error):
-                nftError = error
-            }
-            group.leave()
-        }
-
-        group.enter()
-        client.fetchUser(id: authorID) { result in
-            if case .success(let user) = result {
-                loadedName = user.name
-                loadedUserWebsite = user.website
-            }
-            group.leave()
-        }
-
-        group.notify(queue: .main) { [weak self] in
+        client.fetchNFTs(ids: nftIDs) { [weak self] result in
             guard let self, generation == self.loadGeneration else { return }
             self.isLoading = false
-            if let loadedName, !loadedName.isEmpty {
-                self.authorTitle = loadedName
-            }
-            if self.authorURL == nil, let loadedUserWebsite {
-                self.authorURL = Self.absoluteWebURL(loadedUserWebsite)
-            }
-            if nftError != nil {
-                self.items = []
-                self.onChange?()
+            switch result {
+            case .success(let nfts):
+                self.nfts = nfts
+                self.publish()
+            case .failure:
+                self.nfts = []
+                self.publish()
                 self.onError?("Не удалось загрузить данные")
-                return
             }
-            self.items = loadedNFTs.map { nft in
-                NFTCellModel(
-                    name: nft.name,
-                    priceText: Self.priceText(nft.price),
-                    rating: min(max(nft.rating, 0), 5),
-                    imageURL: nft.images.first.flatMap(URL.init(string:))
-                )
-            }
-            self.onChange?()
         }
+
+        client.fetchUser(id: authorID) { [weak self] result in
+            guard let self, generation == self.loadGeneration else { return }
+            guard case .success(let user) = result else { return }
+            if !user.name.isEmpty {
+                self.authorTitle = user.name
+            }
+            if self.authorURL == nil {
+                self.authorURL = Self.absoluteWebURL(user.website)
+            }
+            self.publish()
+        }
+
+        client.fetchProfile { [weak self] result in
+            guard let self, generation == self.loadGeneration else { return }
+            guard case .success(let profile) = result else { return }
+            self.profile = profile
+            self.likedIDs = Set(profile.likes)
+            self.publish()
+        }
+
+        client.fetchOrder { [weak self] result in
+            guard let self, generation == self.loadGeneration else { return }
+            guard case .success(let order) = result else { return }
+            self.cartNFTs = order.nfts
+            self.didLoadOrder = true
+            self.publish()
+        }
+    }
+
+    func toggleLike(id: String) {
+        guard !isSaving else { return }
+        guard let profile else {
+            onError?("Не удалось изменить избранное")
+            return
+        }
+        var likes = profile.likes
+        if let index = likes.firstIndex(of: id) {
+            likes.remove(at: index)
+        } else {
+            likes.append(id)
+        }
+        let update = ProfileUpdate(
+            name: profile.name,
+            description: profile.description,
+            website: profile.website,
+            likes: likes
+        )
+        isSaving = true
+        client.updateProfile(update) { [weak self] result in
+            guard let self else { return }
+            self.isSaving = false
+            switch result {
+            case .success(let profile):
+                self.profile = profile
+                self.likedIDs = Set(profile.likes)
+                self.publish()
+            case .failure:
+                self.onError?("Не удалось изменить избранное")
+            }
+        }
+    }
+
+    func toggleCart(id: String) {
+        guard !isSaving else { return }
+        guard didLoadOrder else {
+            onError?("Не удалось изменить корзину")
+            return
+        }
+        var nfts = cartNFTs
+        if let index = nfts.firstIndex(of: id) {
+            nfts.remove(at: index)
+        } else {
+            nfts.append(id)
+        }
+        isSaving = true
+        client.updateOrder(OrderUpdate(nfts: nfts)) { [weak self] result in
+            guard let self else { return }
+            self.isSaving = false
+            switch result {
+            case .success(let order):
+                self.cartNFTs = order.nfts
+                self.publish()
+            case .failure:
+                self.onError?("Не удалось изменить корзину")
+            }
+        }
+    }
+
+    private func publish() {
+        items = nfts.map { nft in
+            NFTCellModel(
+                id: nft.id,
+                name: nft.name,
+                priceText: Self.priceText(nft.price),
+                rating: min(max(nft.rating, 0), 5),
+                imageURL: nft.images.first.flatMap(URL.init(string:)),
+                isLiked: likedIDs.contains(nft.id),
+                isInCart: cartNFTs.contains(nft.id)
+            )
+        }
+        onChange?()
     }
 
     private static func absoluteWebURL(_ string: String) -> URL? {

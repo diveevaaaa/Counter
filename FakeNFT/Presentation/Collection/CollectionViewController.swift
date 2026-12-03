@@ -55,6 +55,9 @@ final class CollectionViewController: UIViewController {
         viewModel.onChange = { [weak self] in
             self?.render()
         }
+        viewModel.onError = { [weak self] message in
+            self?.showError(message)
+        }
         viewModel.load()
     }
 
@@ -72,7 +75,7 @@ final class CollectionViewController: UIViewController {
             layout.headerReferenceSize = CGSize(width: width, height: headerHeight)
         }
         let itemWidth = floor((width - 16 * 2 - 9 * 2) / 3)
-        let itemHeight = itemWidth + 72
+        let itemHeight = itemWidth + 80
         let itemSize = CGSize(width: itemWidth, height: itemHeight)
         if layout.itemSize != itemSize {
             layout.itemSize = itemSize
@@ -87,6 +90,16 @@ final class CollectionViewController: UIViewController {
         } else {
             loader.stopAnimating()
         }
+    }
+
+    private func showError(_ message: String) {
+        guard presentedViewController == nil else { return }
+        let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Повторить", style: .default) { [weak self] _ in
+            self?.viewModel.load()
+        })
+        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
+        present(alert, animated: true)
     }
 
     private func openAuthor() {
@@ -107,7 +120,14 @@ extension CollectionViewController: UICollectionViewDataSource, UICollectionView
         ) as? NFTCell else {
             return UICollectionViewCell()
         }
-        cell.configure(viewModel.items[indexPath.item])
+        let model = viewModel.items[indexPath.item]
+        cell.configure(model)
+        cell.onLike = { [weak self] in
+            self?.viewModel.toggleLike(id: model.id)
+        }
+        cell.onCart = { [weak self] in
+            self?.viewModel.toggleCart(id: model.id)
+        }
         return cell
     }
 

@@ -16,41 +16,9 @@ final class NetworkClient {
 
     func fetchCollections(completion: @escaping (Result<[NFTCollection], Error>) -> Void) {
         let url = APIConfig.baseURL.appendingPathComponent("collections")
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if !APIConfig.token.isEmpty {
-            request.setValue(APIConfig.token, forHTTPHeaderField: "X-Practicum-Mobile-Token")
+        request(url) { [weak self] result in
+            self?.decode(result, as: [NFTCollection].self, completion)
         }
-
-        session.dataTask(with: request) { [weak self] data, response, error in
-            guard let self else { return }
-            if let error {
-                self.finish(.failure(error), completion)
-                return
-            }
-            guard let http = response as? HTTPURLResponse else {
-                self.finish(.failure(NetworkError.invalidResponse), completion)
-                return
-            }
-            guard (200...299).contains(http.statusCode) else {
-                self.finish(.failure(NetworkError.httpStatus(http.statusCode)), completion)
-                return
-            }
-            guard let data, !data.isEmpty else {
-                self.finish(.failure(NetworkError.emptyData), completion)
-                return
-            }
-            self.decoderQueue.async { [weak self] in
-                guard let self else { return }
-                do {
-                    let collections = try JSONDecoder().decode([NFTCollection].self, from: data)
-                    self.finish(.success(collections), completion)
-                } catch {
-                    self.finish(.failure(error), completion)
-                }
-            }
-        }.resume()
     }
 
     func fetchNFTs(ids: [String], completion: @escaping (Result<[NFT], Error>) -> Void) {
@@ -110,50 +78,120 @@ final class NetworkClient {
         }
     }
 
+    func fetchProfile(completion: @escaping (Result<UserProfile, Error>) -> Void) {
+        let url = APIConfig.baseURL
+            .appendingPathComponent("profile")
+            .appendingPathComponent("1")
+        request(url) { [weak self] result in
+            self?.decode(result, as: UserProfile.self, completion)
+        }
+    }
+
+    func updateProfile(_ update: ProfileUpdate, completion: @escaping (Result<UserProfile, Error>) -> Void) {
+        let fallback = UserProfile(
+            name: update.name,
+            description: update.description,
+            website: update.website,
+            likes: update.likes
+        )
+        send(update, url: profileURL, fallback: fallback, completion: completion)
+    }
+
+    func fetchOrder(completion: @escaping (Result<NFTOrder, Error>) -> Void) {
+        request(orderURL) { [weak self] result in
+            self?.decode(result, as: NFTOrder.self, completion)
+        }
+    }
+
+    func updateOrder(_ update: OrderUpdate, completion: @escaping (Result<NFTOrder, Error>) -> Void) {
+        send(update, url: orderURL, fallback: NFTOrder(nfts: update.nfts), completion: completion)
+    }
+
+    private var profileURL: URL {
+        APIConfig.baseURL.appendingPathComponent("profile").appendingPathComponent("1")
+    }
+
+    private var orderURL: URL {
+        APIConfig.baseURL.appendingPathComponent("orders").appendingPathComponent("1")
+    }
+
     private func fetchNFT(id: String, completion: @escaping (Result<NFT, Error>) -> Void) {
         let url = APIConfig.baseURL
             .appendingPathComponent("nft")
             .appendingPathComponent(id)
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if !APIConfig.token.isEmpty {
-            request.setValue(APIConfig.token, forHTTPHeaderField: "X-Practicum-Mobile-Token")
+        request(url) { [weak self] result in
+            self?.decode(result, as: NFT.self, completion)
         }
-        session.dataTask(with: request) { [weak self] data, response, error in
+    }
+
+    private func send<Body: Encodable, Response: Decodable>(
+        _ body: Body,
+        url: URL,
+        fallback: Response,
+        completion: @escaping (Result<Response, Error>) -> Void
+    ) {
+        let data: Data
+        do {
+            data = try JSONEncoder().encode(body)
+        } catch {
+            finish(.failure(error), completion)
+            return
+        }
+        request(url, method: "PUT", body: data, allowsEmpty: true) { [weak self] result in
             guard let self else { return }
-            if let error {
+            switch result {
+            case .failure(let error):
                 self.finish(.failure(error), completion)
-                return
+            case .success(let data) where data.isEmpty:
+                self.finish(.success(fallback), completion)
+            case .success(let data):
+                self.decoderQueue.async { [weak self] in
+                    guard let self else { return }
+                    if let decoded = try? JSONDecoder().decode(Response.self, from: data) {
+                        self.finish(.success(decoded), completion)
+                    } else {
+                        self.finish(.success(fallback), completion)
+                    }
+                }
             }
-            guard let http = response as? HTTPURLResponse else {
-                self.finish(.failure(NetworkError.invalidResponse), completion)
-                return
-            }
-            guard (200...299).contains(http.statusCode) else {
-                self.finish(.failure(NetworkError.httpStatus(http.statusCode)), completion)
-                return
-            }
-            guard let data, !data.isEmpty else {
-                self.finish(.failure(NetworkError.emptyData), completion)
-                return
-            }
-            self.decoderQueue.async { [weak self] in
+        }
+    }
+
+    private func decode<T: Decodable>(
+        _ result: Result<Data, Error>,
+        as type: T.Type,
+        _ completion: @escaping (Result<T, Error>) -> Void
+    ) {
+        switch result {
+        case .failure(let error):
+            finish(.failure(error), completion)
+        case .success(let data):
+            decoderQueue.async { [weak self] in
                 guard let self else { return }
                 do {
-                    let nft = try JSONDecoder().decode(NFT.self, from: data)
-                    self.finish(.success(nft), completion)
+                    let value = try JSONDecoder().decode(type, from: data)
+                    self.finish(.success(value), completion)
                 } catch {
                     self.finish(.failure(error), completion)
                 }
             }
-        }.resume()
+        }
     }
 
-    private func request(_ url: URL, completion: @escaping (Result<Data, Error>) -> Void) {
+    private func request(
+        _ url: URL,
+        method: String = "GET",
+        body: Data? = nil,
+        allowsEmpty: Bool = false,
+        completion: @escaping (Result<Data, Error>) -> Void
+    ) {
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = body
+        }
         if !APIConfig.token.isEmpty {
             request.setValue(APIConfig.token, forHTTPHeaderField: "X-Practicum-Mobile-Token")
         }
@@ -170,11 +208,12 @@ final class NetworkClient {
                 completion(.failure(NetworkError.httpStatus(http.statusCode)))
                 return
             }
-            guard let data, !data.isEmpty else {
+            let payload = data ?? Data()
+            if payload.isEmpty && !allowsEmpty {
                 completion(.failure(NetworkError.emptyData))
                 return
             }
-            completion(.success(data))
+            completion(.success(payload))
         }.resume()
     }
 

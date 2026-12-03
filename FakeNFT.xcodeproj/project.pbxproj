@@ -20,6 +20,8 @@
 		B2000000000000000000000B /* SectionPlaceholderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000B /* SectionPlaceholderViewController.swift */; };
 		B2000000000000000000000F /* NFT.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000F /* NFT.swift */; };
 		B20000000000000000000015 /* NFTUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000015 /* NFTUser.swift */; };
+		B20000000000000000000016 /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000016 /* UserProfile.swift */; };
+		B20000000000000000000017 /* NFTOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000017 /* NFTOrder.swift */; };
 		B20000000000000000000010 /* CollectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000010 /* CollectionViewModel.swift */; };
 		B20000000000000000000011 /* CollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000011 /* CollectionViewController.swift */; };
 		B20000000000000000000012 /* NFTCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000012 /* NFTCell.swift */; };
@@ -42,6 +44,8 @@
 		F2000000000000000000000B /* SectionPlaceholderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionPlaceholderViewController.swift; sourceTree = "<group>"; };
 		F2000000000000000000000F /* NFT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFT.swift; sourceTree = "<group>"; };
 		F20000000000000000000015 /* NFTUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFTUser.swift; sourceTree = "<group>"; };
+		F20000000000000000000016 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
+		F20000000000000000000017 /* NFTOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFTOrder.swift; sourceTree = "<group>"; };
 		F20000000000000000000010 /* CollectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViewModel.swift; sourceTree = "<group>"; };
 		F20000000000000000000011 /* CollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViewController.swift; sourceTree = "<group>"; };
 		F20000000000000000000012 /* NFTCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFTCell.swift; sourceTree = "<group>"; };
@@ -100,6 +104,8 @@
 				F20000000000000000000006 /* NFTCollection.swift */,
 				F2000000000000000000000F /* NFT.swift */,
 				F20000000000000000000015 /* NFTUser.swift */,
+				F20000000000000000000016 /* UserProfile.swift */,
+				F20000000000000000000017 /* NFTOrder.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -253,6 +259,8 @@
 				B2000000000000000000000B /* SectionPlaceholderViewController.swift in Sources */,
 				B2000000000000000000000F /* NFT.swift in Sources */,
 				B20000000000000000000015 /* NFTUser.swift in Sources */,
+				B20000000000000000000016 /* UserProfile.swift in Sources */,
+				B20000000000000000000017 /* NFTOrder.swift in Sources */,
 				B20000000000000000000010 /* CollectionViewModel.swift in Sources */,
 				B20000000000000000000011 /* CollectionViewController.swift in Sources */,
 				B20000000000000000000012 /* NFTCell.swift in Sources */,
