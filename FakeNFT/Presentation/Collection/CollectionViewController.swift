@@ -19,7 +19,7 @@ final class CollectionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColor.background
         navigationItem.title = viewModel.title
         navigationItem.largeTitleDisplayMode = .never
 
@@ -28,7 +28,7 @@ final class CollectionViewController: UIViewController {
         layout.sectionInset = UIEdgeInsets(top: 20, left: 16, bottom: 20, right: 16)
 
         collectionView.translatesAutoresizingMaskIntoConstraints = false
-        collectionView.backgroundColor = .white
+        collectionView.backgroundColor = AppColor.background
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.register(NFTCell.self, forCellWithReuseIdentifier: NFTCell.reuseIdentifier)

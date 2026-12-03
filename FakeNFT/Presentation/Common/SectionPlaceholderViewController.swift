@@ -15,12 +15,12 @@ final class SectionPlaceholderViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColor.background
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         label.text = message
         label.font = .systemFont(ofSize: 17, weight: .regular)
-        label.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        label.textColor = AppColor.textPrimary
         label.textAlignment = .center
         label.numberOfLines = 0
         view.addSubview(label)

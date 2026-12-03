@@ -3,10 +3,13 @@ import UIKit
 final class MainTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        let black = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
-        tabBar.tintColor = black
-        tabBar.unselectedItemTintColor = UIColor(red: 174 / 255, green: 175 / 255, blue: 180 / 255, alpha: 1)
-        tabBar.backgroundColor = .white
+        let tabAppearance = UITabBarAppearance()
+        tabAppearance.configureWithOpaqueBackground()
+        tabAppearance.backgroundColor = AppColor.background
+        tabBar.standardAppearance = tabAppearance
+        tabBar.scrollEdgeAppearance = tabAppearance
+        tabBar.tintColor = AppColor.textPrimary
+        tabBar.unselectedItemTintColor = AppColor.textSecondary
 
         viewControllers = [
             navigation(profile),
@@ -68,6 +71,15 @@ final class MainTabBarController: UITabBarController {
 
     private func navigation(_ root: UIViewController) -> UINavigationController {
         let navigation = UINavigationController(rootViewController: root)
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = AppColor.background
+        appearance.titleTextAttributes = [.foregroundColor: AppColor.textPrimary]
+        appearance.largeTitleTextAttributes = [.foregroundColor: AppColor.textPrimary]
+        navigation.navigationBar.standardAppearance = appearance
+        navigation.navigationBar.scrollEdgeAppearance = appearance
+        navigation.navigationBar.compactAppearance = appearance
+        navigation.navigationBar.tintColor = AppColor.textPrimary
         navigation.navigationBar.prefersLargeTitles = true
         return navigation
     }

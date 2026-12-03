@@ -13,21 +13,21 @@ final class CollectionHeaderView: UICollectionReusableView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = .white
+        backgroundColor = AppColor.background
 
         coverView.translatesAutoresizingMaskIntoConstraints = false
         coverView.contentMode = .scaleAspectFill
         coverView.clipsToBounds = true
-        coverView.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        coverView.backgroundColor = AppColor.placeholder
 
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         nameLabel.font = .systemFont(ofSize: 22, weight: .bold)
-        nameLabel.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        nameLabel.textColor = AppColor.textPrimary
         nameLabel.numberOfLines = 0
 
         authorButton.translatesAutoresizingMaskIntoConstraints = false
         authorButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .regular)
-        authorButton.tintColor = UIColor(red: 10 / 255, green: 132 / 255, blue: 1, alpha: 1)
+        authorButton.tintColor = AppColor.accent
         authorButton.contentHorizontalAlignment = .leading
         authorButton.addAction(UIAction { [weak self] _ in
             self?.onAuthorTap?()
@@ -35,7 +35,7 @@ final class CollectionHeaderView: UICollectionReusableView {
 
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
         descriptionLabel.font = .systemFont(ofSize: 13, weight: .regular)
-        descriptionLabel.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        descriptionLabel.textColor = AppColor.textPrimary
         descriptionLabel.numberOfLines = 0
 
         addSubview(coverView)

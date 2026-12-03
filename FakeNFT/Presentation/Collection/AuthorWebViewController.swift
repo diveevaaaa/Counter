@@ -17,11 +17,13 @@ final class AuthorWebViewController: UIViewController, WKNavigationDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColor.background
         navigationItem.title = "Автор"
         navigationItem.largeTitleDisplayMode = .never
 
         webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.backgroundColor = AppColor.background
+        webView.isOpaque = false
         webView.navigationDelegate = self
         view.addSubview(webView)
 

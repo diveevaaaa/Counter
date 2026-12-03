@@ -17,7 +17,7 @@ final class CatalogViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColor.background
         navigationItem.title = "Каталог"
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "arrow.up.arrow.down"),
@@ -25,11 +25,11 @@ final class CatalogViewController: UIViewController {
             target: self,
             action: #selector(sortTapped)
         )
-        navigationItem.rightBarButtonItem?.tintColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        navigationItem.rightBarButtonItem?.tintColor = AppColor.textPrimary
         navigationController?.navigationBar.prefersLargeTitles = true
 
         tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.backgroundColor = .white
+        tableView.backgroundColor = AppColor.background
         tableView.separatorStyle = .none
         tableView.dataSource = self
         tableView.delegate = self

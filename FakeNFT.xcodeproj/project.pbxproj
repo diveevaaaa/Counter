@@ -28,6 +28,8 @@
 		B20000000000000000000013 /* CollectionHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000013 /* CollectionHeaderView.swift */; };
 		B20000000000000000000014 /* AuthorWebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000014 /* AuthorWebViewController.swift */; };
 		B2000000000000000000000D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000000D /* LaunchScreen.storyboard */; };
+		B20000000000000000000018 /* AppColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000018 /* AppColor.swift */; };
+		B20000000000000000000019 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000019 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +55,8 @@
 		F20000000000000000000014 /* AuthorWebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthorWebViewController.swift; sourceTree = "<group>"; };
 		F2000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F2000000000000000000000D /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		F20000000000000000000018 /* AppColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColor.swift; sourceTree = "<group>"; };
+		F20000000000000000000019 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F2000000000000000000000E /* FakeNFT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FakeNFT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -147,6 +151,7 @@
 			isa = PBXGroup;
 			children = (
 				F2000000000000000000000B /* SectionPlaceholderViewController.swift */,
+				F20000000000000000000018 /* AppColor.swift */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -164,6 +169,7 @@
 			children = (
 				F2000000000000000000000C /* Info.plist */,
 				F2000000000000000000000D /* LaunchScreen.storyboard */,
+				F20000000000000000000019 /* Assets.xcassets */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -236,6 +242,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B2000000000000000000000D /* LaunchScreen.storyboard in Resources */,
+				B20000000000000000000019 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,6 +264,7 @@
 				B20000000000000000000009 /* CatalogViewController.swift in Sources */,
 				B2000000000000000000000A /* CatalogCell.swift in Sources */,
 				B2000000000000000000000B /* SectionPlaceholderViewController.swift in Sources */,
+				B20000000000000000000018 /* AppColor.swift in Sources */,
 				B2000000000000000000000F /* NFT.swift in Sources */,
 				B20000000000000000000015 /* NFTUser.swift in Sources */,
 				B20000000000000000000016 /* UserProfile.swift in Sources */,

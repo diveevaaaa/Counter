@@ -11,23 +11,23 @@ final class CatalogCell: UITableViewCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
-        backgroundColor = .white
-        contentView.backgroundColor = .white
+        backgroundColor = AppColor.background
+        contentView.backgroundColor = AppColor.background
 
         coverView.translatesAutoresizingMaskIntoConstraints = false
         coverView.contentMode = .scaleAspectFill
         coverView.clipsToBounds = true
         coverView.layer.cornerRadius = 12
-        coverView.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        coverView.backgroundColor = AppColor.placeholder
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.font = .systemFont(ofSize: 17, weight: .bold)
-        titleLabel.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        titleLabel.textColor = AppColor.textPrimary
         titleLabel.numberOfLines = 1
 
         countLabel.translatesAutoresizingMaskIntoConstraints = false
         countLabel.font = .systemFont(ofSize: 15, weight: .regular)
-        countLabel.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        countLabel.textColor = AppColor.textPrimary
 
         contentView.addSubview(coverView)
         contentView.addSubview(titleLabel)

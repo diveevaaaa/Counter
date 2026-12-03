@@ -17,13 +17,13 @@ final class NFTCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        contentView.backgroundColor = .white
+        contentView.backgroundColor = AppColor.background
 
         coverView.translatesAutoresizingMaskIntoConstraints = false
         coverView.contentMode = .scaleAspectFill
         coverView.clipsToBounds = true
         coverView.layer.cornerRadius = 12
-        coverView.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        coverView.backgroundColor = AppColor.placeholder
 
         starsStack.translatesAutoresizingMaskIntoConstraints = false
         starsStack.axis = .horizontal
@@ -38,12 +38,12 @@ final class NFTCell: UICollectionViewCell {
 
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         nameLabel.font = .systemFont(ofSize: 17, weight: .bold)
-        nameLabel.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        nameLabel.textColor = AppColor.textPrimary
         nameLabel.numberOfLines = 1
 
         priceLabel.translatesAutoresizingMaskIntoConstraints = false
         priceLabel.font = .systemFont(ofSize: 13, weight: .regular)
-        priceLabel.textColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        priceLabel.textColor = AppColor.textPrimary
 
         likeButton.translatesAutoresizingMaskIntoConstraints = false
         likeButton.tintColor = .white
@@ -52,7 +52,7 @@ final class NFTCell: UICollectionViewCell {
         }, for: .touchUpInside)
 
         cartButton.translatesAutoresizingMaskIntoConstraints = false
-        cartButton.tintColor = UIColor(red: 26 / 255, green: 27 / 255, blue: 34 / 255, alpha: 1)
+        cartButton.tintColor = AppColor.textPrimary
         cartButton.addAction(UIAction { [weak self] _ in
             self?.onCart?()
         }, for: .touchUpInside)
@@ -106,8 +106,8 @@ final class NFTCell: UICollectionViewCell {
         likeButton.setImage(UIImage(systemName: likeImage), for: .normal)
         let cartImage = model.isInCart ? "xmark" : "cart"
         cartButton.setImage(UIImage(systemName: cartImage), for: .normal)
-        let active = UIColor(red: 254 / 255, green: 191 / 255, blue: 14 / 255, alpha: 1)
-        let inactive = UIColor(red: 174 / 255, green: 175 / 255, blue: 180 / 255, alpha: 1)
+        let active = AppColor.starActive
+        let inactive = AppColor.textSecondary
         for (index, star) in starViews.enumerated() {
             star.tintColor = index < model.rating ? active : inactive
         }
