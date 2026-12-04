@@ -93,6 +93,7 @@ final class CollectionViewModel {
 
         client.fetchProfile { [weak self] result in
             guard let self, generation == self.loadGeneration else { return }
+            guard self.savingLikeID == nil else { return }
             guard case .success(let profile) = result else { return }
             self.profile = profile
             self.likedIDs = Set(profile.likes)
@@ -101,6 +102,7 @@ final class CollectionViewModel {
 
         client.fetchOrder { [weak self] result in
             guard let self, generation == self.loadGeneration else { return }
+            guard self.savingCartID == nil else { return }
             guard case .success(let order) = result else { return }
             self.cartNFTs = order.nfts
             self.didLoadOrder = true
@@ -110,10 +112,42 @@ final class CollectionViewModel {
 
     func toggleLike(id: String) {
         guard savingLikeID == nil else { return }
-        guard let profile else {
-            onError?("Не удалось изменить избранное", .saveLike(id))
-            return
+        if let profile {
+            applyLike(id: id, profile: profile)
+        } else {
+            loadProfileThenLike(id)
         }
+    }
+
+    func toggleCart(id: String) {
+        guard savingCartID == nil else { return }
+        if didLoadOrder {
+            applyCart(id: id)
+        } else {
+            loadOrderThenCart(id)
+        }
+    }
+
+    private func loadProfileThenLike(_ id: String) {
+        savingLikeID = id
+        publish()
+        let generation = loadGeneration
+        client.fetchProfile { [weak self] result in
+            guard let self, generation == self.loadGeneration else { return }
+            switch result {
+            case .success(let profile):
+                self.profile = profile
+                self.likedIDs = Set(profile.likes)
+                self.applyLike(id: id, profile: profile)
+            case .failure:
+                self.savingLikeID = nil
+                self.publish()
+                self.onError?("Не удалось изменить избранное", .saveLike(id))
+            }
+        }
+    }
+
+    private func applyLike(id: String, profile: UserProfile) {
         var likes = profile.likes
         if let index = likes.firstIndex(of: id) {
             likes.remove(at: index)
@@ -144,12 +178,26 @@ final class CollectionViewModel {
         }
     }
 
-    func toggleCart(id: String) {
-        guard savingCartID == nil else { return }
-        guard didLoadOrder else {
-            onError?("Не удалось изменить корзину", .saveCart(id))
-            return
+    private func loadOrderThenCart(_ id: String) {
+        savingCartID = id
+        publish()
+        let generation = loadGeneration
+        client.fetchOrder { [weak self] result in
+            guard let self, generation == self.loadGeneration else { return }
+            switch result {
+            case .success(let order):
+                self.cartNFTs = order.nfts
+                self.didLoadOrder = true
+                self.applyCart(id: id)
+            case .failure:
+                self.savingCartID = nil
+                self.publish()
+                self.onError?("Не удалось изменить корзину", .saveCart(id))
+            }
         }
+    }
+
+    private func applyCart(id: String) {
         var nfts = cartNFTs
         if let index = nfts.firstIndex(of: id) {
             nfts.remove(at: index)
@@ -165,6 +213,7 @@ final class CollectionViewModel {
             switch result {
             case .success(let order):
                 self.cartNFTs = order.nfts
+                self.didLoadOrder = true
             case .failure:
                 self.onError?("Не удалось изменить корзину", .saveCart(id))
             }
