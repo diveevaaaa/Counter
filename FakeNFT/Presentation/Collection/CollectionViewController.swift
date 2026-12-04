@@ -109,14 +109,7 @@ final class CollectionViewController: UIViewController {
     }
 
     private func perform(_ retry: CollectionRetry) {
-        switch retry {
-        case .loadCollection:
-            viewModel.load()
-        case .saveLike(let id):
-            viewModel.toggleLike(id: id)
-        case .saveCart(let id):
-            viewModel.toggleCart(id: id)
-        }
+        viewModel.retry(retry)
     }
 
     private func openAuthor() {

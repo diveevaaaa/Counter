@@ -128,6 +128,19 @@ final class CollectionViewModel {
         }
     }
 
+    func retry(_ action: CollectionRetry) {
+        switch action {
+        case .loadCollection:
+            load()
+        case .saveLike(let id):
+            guard savingLikeID == nil else { return }
+            loadProfileThenLike(id)
+        case .saveCart(let id):
+            guard savingCartID == nil else { return }
+            loadOrderThenCart(id)
+        }
+    }
+
     private func loadProfileThenLike(_ id: String) {
         savingLikeID = id
         publish()
